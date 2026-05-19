@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Watchlist Club</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f4f9ff 0%, #e0efff 100%);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: rgba(226, 232, 240, 0.8);
+            
+            /* สีสถานะ */
+            --status-none: #ef4444;
+            --status-watching: #f59e0b;
+            --status-done: #10b981;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header หรูหราผิวกระจก */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 24px 35px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.05);
+            margin-bottom: 35px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+        
+        header:hover {
+            transform: translateY(-2px);
+        }
+
+        header h1 {
+            background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 6px 0 0 0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Layout Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: 1fr 2.4fr; }
+        }
+
+        /* การ์ดสไตล์โมเดิร์นลอยได้ */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.01);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 20px;
+            color: var(--text-main);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ฟอร์มและอินพุต */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            color: #334155;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+            outline: none;
+        }
+
+        /* ปุ่มกดแบบมีเงาเอฟเฟกต์ */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.35);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* ตารางสไตล์พรีเมียม */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+            padding: 18px 20px;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            transition: all 0.2s ease;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fcfdfe;
+        }
+
+        .movie-title {
+            font-weight: 700;
+            color: var(--text-main);
+            display: block;
+            font-size: 14px;
+        }
+
+        .movie-year {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+            display: inline-block;
+        }
+        
+        /* สไตล์ค่ายสตรีมแบบมนกลม */
+        .platform-badge {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            border: 1px solid rgba(37, 99, 235, 0.15);
+        }
+
+        /* Dropdown เลือกสถานะ (มีจุดไฟบ่งชี้ด้านหน้า) */
+        .status-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.none { background-color: var(--status-none); box-shadow: 0 0 8px var(--status-none); }
+        .status-dot.watching { background-color: var(--status-watching); box-shadow: 0 0 8px var(--status-watching); }
+        .status-dot.done { background-color: var(--status-done); box-shadow: 0 0 8px var(--status-done); }
+
+        .select-status {
+            background-color: #f8fafc;
+            color: #334155;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .select-status:focus {
+            border-color: var(--primary);
+            outline: none;
+            background-color: white;
+        }
+
+        /* ปุ่มลบกากบาทแบบ Minimal Animation */
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background-color: #fff1f2;
+            color: #f43f5e;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(244, 63, 94, 0.1);
+        }
+
+        .btn-delete:hover {
+            background-color: #ffe4e6;
+            color: #e11d48;
+            transform: scale(1.1) rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>STREAMING WATCHLIST CLUB</h1>
+                <p>ระบบคลังภาพยนตร์ระดับมาสเตอร์พีช • CS104 Mini Project</p>
+            </div>
+            <div class="badge">
+                👤 Solo Player Mode
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h2>✨ เพิ่มหนังใหม่ลงคลัง</h2>
+                <form action="/add" method="POST">
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้งานระบบ</label>
+                        <input type="text" name="user_name" class="form-control" required placeholder="กรอกชื่อของคุณ">
+                    </div>
+                    <div class="form-group">
+                        <label>เลือกภาพยนตร์ระดับตำนาน</label>
+                        <select name="movie_id" class="form-control" required>
+                            {% for movie in movies %}
+                            <option value="{{ movie['movie_id'] }}">{{ movie['title'] }} ({{ movie['release_year'] }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>วันที่อัปเดตข้อมูล</label>
+                        <input type="date" name="added_date" class="form-control" required value="2026-05-18">
+                    </div>
+                    <div class="form-group">
+                        <label>สถานะการรับชมคลังหนัง</label>
+                        <select name="status" class="form-control">
+                            <option value="ยังไม่ได้ดู">ยังไม่ได้ดู</option>
+                            <option value="กำลังดู" selected>กำลังดู</option>
+                            <option value="ดูจบแล้ว">ดูจบแล้ว</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">บันทึกลงคลังข้อมูล</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>🎬 รายการภาพยนตร์ในคลัง (Dashboard SQL JOIN 5 ตาราง)</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ผู้ใช้ระบบ</th>
+                                <th>ชื่อภาพยนตร์</th>
+                                <th>ค่ายสตรีม</th>
+                                <th>แนวภาพยนตร์</th>
+                                <th>ผู้กำกับ</th>
+                                <th style="text-align: center;">สถานะ</th>
+                                <th style="text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in watchlist %}
+                            <tr>
+                                <td style="font-weight: 600; color: #475569;">{{ item['user_name'] }}</td>
+                                <td>
+                                    <span class="movie-title">{{ item['title'] }}</span> 
+                                    <span class="movie-year">ปีฉาย {{ item['release_year'] }}</span>
+                                </td>
+                                <td><span class="platform-badge">{{ item['platform_name'] }}</span></td>
+                                <td style="color: #475569; font-weight: 500;">{{ item['category_name'] }}</td>
+                                <td style="font-size: 13px; color: var(--text-muted); font-weight: 500;">{{ item['director_name'] }}</td>
+                                <td style="text-align: center;">
+                                    <div class="status-wrapper">
+                                        <span class="status-dot {% if item['status'] == 'ยังไม่ได้ดู' %}none{% elif item['status'] == 'กำลังดู' %}watching{% else %}done{% endif %}"></span>
+                                        <form action="/update/{{ item['watch_id'] }}" method="POST">
+                                            <select name="status" onchange="this.form.submit()" class="select-status">
+                                                <option value="ยังไม่ได้ดู" {% if item['status'] == 'ยังไม่ได้ดู' %}selected{% endif %}>ยังไม่ได้ดู</option>
+                                                <option value="กำลังดู" {% if item['status'] == 'กำลังดู' %}selected{% endif %}>กำลังดู</option>
+                                                <option value="ดูจบแล้ว" {% if item['status'] == 'ดูจบแล้ว' %}selected{% endif %}>ดูจบแล้ว</option>
+                                            </select>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <a href="/delete/{{ item['watch_id'] }}" onclick="return confirm('ต้องการลบรายการนี้ออกจากระบบใช่ไหมเพื่อน?')" class="btn-delete" title="ลบข้อมูล">
+                                        ✕
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
